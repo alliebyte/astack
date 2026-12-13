@@ -45,17 +45,19 @@ missing or pre-failing checks in the brief.
 
 ## 2. Start Sol
 
-In T3, call `orchestrator_capabilities`. Pick the latest Sol unless the user
-named a version. Do not hardcode an ID. Record provider, model, and effort
+Default to GPT-6.1 Sol (`gpt-6.1-sol`) at medium reasoning effort unless
+the user overrides it. In T3, verify the requested model and effort with
+`orchestrator_capabilities` and pass `{"reasoningEffort":"medium"}` in
+`target.options` for the default. Record provider, model, and effort
 only if exposed. Use `delegate_task` every round (`role: "review"`,
 `mode: "async"`). Save `taskId`. New `clientRequestId` per round.
 `childThreadId` is storage, not the next target. Do not use
 `t3_thread_send`, `create_threads`, or `t3_thread_launch` for review.
 
 If T3 tools are not listed, try one direct capability call. Outside T3, use
-a native Sol subagent and keep its ID. In Claude Code, use a custom subagent
-only if it is set up to run Sol. If no route runs Sol, report the blocker. Do
-not substitute a model.
+a native subagent with the requested Sol model and effort, and keep its ID. In Claude Code, use a custom subagent
+only if it is set up to run Sol. If the requested model or effort is unavailable, report the blocker. Do
+not substitute.
 
 Do not edit scoped files while review runs. Wait for the notice. Do not
 poll or start a second reviewer. Timeout, error, or no reply is not

@@ -41,7 +41,7 @@ Wait with `scripts/pr-wait` from this skill's directory (use its absolute
 path).
 
 ```bash
-pr-wait <pr> [--repo owner/name] [--until ready|green|any-change]
+pr-wait <pr> [--repo owner/name] [--until ready|green|any-change] [--require-greptile]
 ```
 
 It prints one line per real event. It exits 0 when the `--until` condition is
@@ -50,6 +50,8 @@ unresolved threads, PR closed), and 2 on bad input.
 
 - `ready` (default): required checks green, Greptile or Macroscope reviewed the
   head, and no unresolved threads. Use this to babysit.
+- `--require-greptile`: add this to `ready` when Greptile is configured for the PR.
+  A Macroscope review alone does not satisfy this gate.
 - `green`: required checks only. Use it when the repo has no Greptile or
   Macroscope.
 - `any-change`: exit on the first event.
@@ -74,6 +76,17 @@ used up, the REST limit is separate and usually still has room. Use
 `gh api repos/<owner>/<repo>/commits/<sha>/check-runs` for checks.
 
 ## Reviews
+
+When Greptile is configured for the PR, wait for its completed review of
+the latest head before declaring the PR ready or merging. Apply this gate
+with either watcher. Check whether Greptile is enabled using repo settings,
+PR checks, or review activity. If the integration is absent, use the repo's
+normal review gate.
+
+Read Greptile's summary and inline findings. If it explicitly says the change
+looks good and raises no actionable concerns, the review gate is satisfied.
+Otherwise, verify each concern, fix valid findings, and explain and resolve
+dismissed findings. After pushing a fix, wait for Greptile on the new head.
 
 Only act on checks and comments newer than the latest push. Verify every bot
 finding against the source before changing code. Fix real findings and CI
